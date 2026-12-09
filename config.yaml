@@ -1,0 +1,141 @@
+paths:
+  bdd_yolo: ../bdd_yolo
+  depth_cache: ../depth_cache
+  runs: ../runs
+  dfine_repo: ../D-FINE
+  dfine_weights: ../D-FINE/dfine_s_obj365.pth
+
+train:
+  model: yolo26s.pt
+  imgsz: 960
+  batch: 8
+  epochs: 30
+  workers: 4
+  device: 0
+  amp: true
+  cache: false
+  close_mosaic: 5
+  patience: 100
+  val_list: val
+  fraction: 1.0
+  save_period: -1
+  plots: true
+  extra: {}
+
+aug:
+  p_night: 0.5
+
+darken:
+  gain: [0.04, 0.3]
+  gamma: [1.0, 1.4]
+  blue_tint: [-0.5, -0.15]
+  noise_a: [0.00005, 0.0005]
+  noise_b: [0.0000005, 0.000005]
+
+sim:
+  ambient: [0.004, 0.03]
+  ambient_tint: [[1.0, 0.75, 0.45], [1.0, 0.62, 0.32]]
+  focal_frac: 0.82
+  horizon_frac: 0.5
+  cam_height: 1.4
+  headlight_power: [8.0, 30.0]
+  headlight_sigma_az: 18.0
+  headlight_sigma_el: 4.0
+  headlight_pitch: -1.5
+  headlight_cutoff: 0.8
+  headlight_color: [1.0, 0.97, 0.9]
+  p_high_beam: 0.15
+  n_street: [0, 6]
+  street_power: [15.0, 100.0]
+  street_height: [5.0, 9.0]
+  street_lateral: [3.5, 10.0]
+  street_dist: [6.0, 70.0]
+  street_exponent: 2.0
+  street_colors: [[1.0, 0.6, 0.25], [1.0, 0.92, 0.8], [0.85, 0.9, 1.0]]
+  vehicle_lights_p: 0.5
+  vehicle_head_p: 0.3
+  traffic_light_emissive: true
+  emissive_gain: [1.5, 4.0]
+  exposure_target: [0.01, 0.028]
+  max_gain: 40.0
+  glow_sigma: [3.0, 10.0]
+  glow_strength: [0.2, 0.6]
+  glow_threshold: 0.9
+  motion_blur_p: 0.4
+  motion_blur_len: [2.0, 14.0]
+  noise_a: [0.00006, 0.0004]
+  noise_b: [0.000001, 0.00001]
+  chroma_noise: 0.5
+  light_res: 0.5
+  shadow_floor: 0.0
+  distractor_n: [0, 0]
+  obj_relight_p: 0.0
+  obj_target_luma: [0.06, 0.30]
+  sign_target_luma: [0.10, 0.40]
+  obj_max_gain: 40.0
+
+depth:
+  model_id: depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf
+  kind: metric
+  input_h: 518
+  input_w: 924
+  save_w: 480
+  save_h: 270
+  batch: 8
+  workers: 4
+  fp16: true
+  d_min: 0.5
+  d_max: 200.0
+  rel_near: 3.0
+  rel_far: 80.0
+  subset: train_day
+
+distill:
+  teacher: auto
+  lam: 2.0
+  bg_weight: 0.1
+  student_init: pretrained
+
+visibility:
+  b_lo: 0.03
+  b_hi: 0.15
+  c_lo: 0.01
+  c_hi: 0.06
+  ignore_below: 0.15
+  ring: 0.5
+
+grid:
+  methods: [baseline, darken, sim, sim_kd, sim_kd_vis]
+  budgets: [0, 10, 100]
+  seeds: [0, 1, 2]
+  with_detr: true
+  extra_baselines: [rfdetr_nano, dfine_s]
+
+rfdetr:
+  epochs: 30
+  batch_size: 4
+  grad_accum_steps: 4
+  resolution: 640
+  num_workers: 2
+  class_offset: 1
+  pretrain_weights: ""
+
+dfine:
+  epochs: 30
+  total_batch_size: 8
+  val_batch_size: 16
+  use_amp: true
+
+eval:
+  imgsz: 960
+  batch: 8
+  conf: 0.001
+  max_det: 300
+  brightness_bins: [0.0, 0.12, 0.2, 0.3, 1.01]
+  glare_luma: 0.92
+  glare_min_area: 30
+  glare_dilate: 15
+  glare_fp_conf: 0.25
+  glare_overlap: 0.3
+  fps_runs: 200
+  fps_imgsz: 960
