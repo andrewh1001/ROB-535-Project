@@ -1,0 +1,147 @@
+# Night-detection pipeline config. Every value can be overridden on the command line:
+#   python run.py train --method sim_kd --budget 10 --seed 0 --set train.imgsz=640 distill.lam=4
+# Great Lakes copy of config.yaml (run inside npenv / npy). Same settings, cluster paths.
+
+paths:
+  bdd_yolo: /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/shared_data/group19/bdd_yolo     # lists/yamls/meta.csv written by pack_data.sh (paths say /data/...)
+  depth_cache: /depth       # depth.sqfs mount; to BUILD the cache use --set paths.depth_cache=<writable dir>
+  runs: /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/shared_data/group19/runs640     # 640 px runs (the earlier 960 px partial runs stay in .../runs)
+  dfine_repo: /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/shared_data/group19/D-FINE
+  dfine_weights: /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/shared_data/group19/D-FINE/dfine_s_obj365.pth
+
+train:                 # YOLO26-S training (all YOLO methods share these, so comparisons are fair)
+  model: yolo26s.pt    # COCO-pretrained YOLO26-S; downloaded automatically
+  imgsz: 640           # Great Lakes: 640 px (1 GPU for the class; 960 px was ~22 h/run)
+  batch: 32            # A40 48 GB; nbs=64 keeps the effective batch the same as batch 8
+  epochs: 30
+  workers: 20
+  device: 0            # "cpu" for smoke tests
+  amp: true
+  cache: false         # "ram" needs ~20 GB at 960; "disk" writes .npy next to the images
+  close_mosaic: 5
+  patience: 100
+  val_list: val        # val | val_day | val_night  (val mixes day+night, which is what data_nightXXX.yaml uses)
+  fraction: 1.0        # <1 trains on a random subset (Ultralytics 'fraction'), for quick checks only
+  save_period: -1
+  plots: true
+  extra: {}            # any other Ultralytics train() argument, e.g. {lr0: 0.005, optimizer: SGD}
+
+aug:                   # stage 2 + stage 4 are applied to DAY training images only, at load time
+  p_night: 0.5         # chance a day image is turned into a (darkened or simulated) night image
+
+darken:                # stage 2: global photometric darkening, no depth (the "simple darkening" baseline for Q1)
+  gain: [0.04, 0.3]   # linear-light exposure multiplier
+  gamma: [1.0, 1.4]    # extra gamma on top of sRGB, compresses shadows
+  blue_tint: [-0.5, -0.15]
+  noise_a: [0.00005, 0.0005]   # shot noise variance factor (linear light)
+  noise_b: [0.0000005, 0.000005]   # read noise variance
+
+sim:                   # stage 4: depth-aware night simulator, I_night = I_day * (L_ambient + L_headlights + L_street)
+  ambient: [0.004, 0.03]       # linear ambient (moon / sky glow) level
+  ambient_tint: [[1.0, 0.75, 0.45], [1.0, 0.62, 0.32]]   # cool moonlight .. orange urban sky glow (RGB)
+  focal_frac: 0.82             # focal length / image width (BDD100K front camera is ~60-65 deg HFOV)
+  horizon_frac: 0.5            # principal point row / image height
+  cam_height: 1.4              # metres above road
+  headlight_power: [8.0, 30.0]   # intensity at 1 m (linear units); inverse-square falloff with distance
+  headlight_sigma_az: 18.0     # beam half-width, degrees
+  headlight_sigma_el: 4.0
+  headlight_pitch: -1.5        # beam centre, degrees below horizontal
+  headlight_cutoff: 0.8        # low-beam cut-off above beam centre, degrees
+  headlight_color: [1.0, 0.97, 0.9]
+  p_high_beam: 0.15
+  n_street: [0, 6]             # number of street lamps
+  street_power: [15.0, 100.0]
+  street_height: [5.0, 9.0]
+  street_lateral: [3.5, 10.0]
+  street_dist: [6.0, 70.0]
+  street_exponent: 2.0         # cos^m downward cone
+  street_colors: [[1.0, 0.6, 0.25], [1.0, 0.92, 0.8], [0.85, 0.9, 1.0]]   # sodium, warm LED, cool LED
+  vehicle_lights_p: 0.5        # chance each car/truck/bus/motorcycle gets tail or head lights
+  vehicle_head_p: 0.3          # of those, chance they are oncoming headlights (white, strong glare)
+  traffic_light_emissive: true # traffic lights keep their own brightness
+  emissive_gain: [1.5, 4.0]
+  exposure_target: [0.01, 0.028]   # auto-exposure: target mean linear luminance after gain
+  max_gain: 40.0
+  glow_sigma: [3.0, 10.0]      # bloom blur, pixels at 1280 width
+  glow_strength: [0.2, 0.6]
+  glow_threshold: 0.9
+  motion_blur_p: 0.4
+  motion_blur_len: [2.0, 14.0] # pixels at 1280 width
+  noise_a: [0.00006, 0.0004]   # Poisson-Gaussian noise after gain (variance = a*I + b), linear light
+  noise_b: [0.000001, 0.00001]
+  chroma_noise: 0.5
+  light_res: 0.5               # light maps computed at this fraction of image size (smooth, saves CPU)
+  shadow_floor: 0.0            # linear black-level lift (veiling glare); e.g. [0.0004, 0.0012] lifts crushed shadows
+  distractor_n: [0, 0]         # unlabeled bright blobs (lamps, reflections) placed outside boxes, e.g. [2, 8]
+  obj_relight_p: 0.0           # per-box chance to relight labeled objects to a visible level (real night objects are never crushed); e.g. 0.9
+  obj_target_luma: [0.06, 0.30]   # target mean sRGB luma of a relit object (real BDD night median ~0.18)
+  sign_target_luma: [0.10, 0.40]  # traffic signs are retroreflective and shine back in headlights (real median ~0.23)
+  obj_max_gain: 40.0
+
+depth:                 # stage 3
+  model_id: depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf   # metric metres (DA-V2 Small backbone)
+  # model_id: depth-anything/Depth-Anything-V2-Small-hf  # relative-depth variant; set kind: relative
+  kind: metric          # metric | relative (relative disparity is mapped to metres with rel_near/rel_far)
+  input_h: 518          # multiple of 14
+  input_w: 924
+  save_w: 480           # cache resolution (depth is smooth; 480x270 PNG is ~50 KB)
+  save_h: 270
+  batch: 8
+  workers: 4
+  fp16: true
+  d_min: 0.5            # log-depth uint8 encoding range, metres
+  d_max: 200.0
+  rel_near: 3.0
+  rel_far: 80.0
+  subset: train_day     # train_day | train_all | path to a list file
+
+distill:               # stage 5 + 6
+  teacher: auto        # auto = <runs>/baseline_night000_s0/weights/best.pt (the 0% budget day model)
+  lam: 2.0             # lambda; the per-level term is normalised by sum(M)*C so lambda is scale-free
+  bg_weight: 0.1       # M on background pixels of simulated images (objects get 1, or their visibility score)
+  student_init: pretrained   # pretrained (train.model) | teacher
+
+visibility:            # stage 7
+  b_lo: 0.03           # box mean luma (sRGB 0..1) below this counts as dark
+  b_hi: 0.15
+  c_lo: 0.01           # |box - surround| / box std luma, below this counts as no contrast
+  c_hi: 0.06
+  ignore_below: 0.15   # v < this: box removed from targets AND its anchors are not used as negatives
+  ring: 0.5            # surround ring = box grown by this fraction of its size on each side
+
+grid:                  # stage 8
+  methods: [baseline, darken, sim, sim_kd, sim_kd_vis]
+  budgets: [0, 10, 100]
+  seeds: [0, 1, 2]
+  with_detr: true      # Q1 needs all three baselines; `grid --no-detr` skips RF-DETR Nano and D-FINE-S
+  extra_baselines: [rfdetr_nano, dfine_s]   # one run per budget and seed
+
+rfdetr:
+  epochs: 30
+  batch_size: 16
+  grad_accum_steps: 1    # A40: batch 16 x 1 = same effective batch as 4 x 4
+  resolution: 640       # must be divisible by 32 for RF-DETR Nano
+  num_workers: 16       # night sim runs in these workers
+  assignment: scipy     # scipy | auto. auto uses Triton, which needs a C compiler (not in our container)
+  class_offset: 1       # predicted class_id k -> COCO category k+1 (RF-DETR drops the empty placeholder category 0)
+  pretrain_weights: ""  # leave empty to auto-download; or a local path to rf-detr-nano.pth / checkpoint_best_regular.pth
+
+dfine:
+  epochs: 30
+  total_batch_size: 32
+  val_batch_size: 16
+  use_amp: true
+
+eval:
+  imgsz: 640
+  batch: 8
+  conf: 0.001
+  max_det: 300
+  brightness_bins: [0.0, 0.12, 0.2, 0.3, 1.01]   # image mean luma bins for "AP by brightness"
+  glare_luma: 0.92      # pixels brighter than this (after 5px blur) are glare
+  glare_min_area: 30    # px at 1280 width
+  glare_dilate: 15
+  glare_fp_conf: 0.25   # count FPs at this confidence
+  glare_overlap: 0.3    # FP counts as glare FP if >= this fraction of its box is glare
+  fps_runs: 200
+  fps_imgsz: 640

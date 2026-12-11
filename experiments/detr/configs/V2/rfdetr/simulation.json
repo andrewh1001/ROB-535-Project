@@ -1,0 +1,155 @@
+{
+  "depth": {
+    "batch": 8,
+    "d_max": 200.0,
+    "d_min": 0.5,
+    "fp16": true,
+    "input_h": 518,
+    "input_w": 924,
+    "kind": "metric",
+    "model_id": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf",
+    "rel_far": 80.0,
+    "rel_near": 3.0,
+    "save_h": 270,
+    "save_w": 480,
+    "subset": "train_day",
+    "workers": 4
+  },
+  "epochs": 20,
+  "p_night": 0.5,
+  "poster_snapshot": "/home/isaaclin/rob535-baseline/poster-detr.0crWJp/poster_detr/presets/V2.json",
+  "renderer_sha256": "c2c9188f099a4b9af4f0581b70b331fe5fb8305edb7854c59b5e229c75416199",
+  "seed": 0,
+  "sim": {
+    "ambient": [
+      0.004,
+      0.03
+    ],
+    "ambient_tint": [
+      [
+        1.0,
+        0.75,
+        0.45
+      ],
+      [
+        1.0,
+        0.62,
+        0.32
+      ]
+    ],
+    "cam_black": [
+      0.0,
+      0.0
+    ],
+    "cam_height": 1.4,
+    "chroma_noise": 0.5,
+    "distractor_n": [
+      0,
+      0
+    ],
+    "emissive_gain": [
+      1.5,
+      4.0
+    ],
+    "exposure_target": [
+      0.01,
+      0.028
+    ],
+    "fix_camera": true,
+    "fix_missing_lights": true,
+    "fix_sky": true,
+    "focal_frac": 0.82,
+    "glow_sigma": [
+      3.0,
+      10.0
+    ],
+    "glow_strength": [
+      0.2,
+      0.6
+    ],
+    "glow_threshold": 0.9,
+    "headlight_color": [
+      1.0,
+      0.97,
+      0.9
+    ],
+    "headlight_cutoff": 0.8,
+    "headlight_pitch": -1.5,
+    "headlight_power": [
+      8.0,
+      30.0
+    ],
+    "headlight_sigma_az": 18.0,
+    "headlight_sigma_el": 4.0,
+    "horizon_frac": 0.5,
+    "light_res": 0.5,
+    "max_gain": 40.0,
+    "motion_blur_len": [
+      2.0,
+      14.0
+    ],
+    "motion_blur_p": 0.4,
+    "n_street": [
+      0,
+      6
+    ],
+    "noise_a": [
+      6e-05,
+      0.0004
+    ],
+    "noise_b": [
+      1e-06,
+      1e-05
+    ],
+    "obj_max_gain": 40.0,
+    "obj_relight_p": 0.9,
+    "obj_target_luma": [
+      0.06,
+      0.3
+    ],
+    "p_high_beam": 0.15,
+    "shadow_floor": 0.0,
+    "sign_target_luma": [
+      0.1,
+      0.4
+    ],
+    "street_colors": [
+      [
+        1.0,
+        0.6,
+        0.25
+      ],
+      [
+        1.0,
+        0.92,
+        0.8
+      ],
+      [
+        0.85,
+        0.9,
+        1.0
+      ]
+    ],
+    "street_dist": [
+      6.0,
+      70.0
+    ],
+    "street_exponent": 2.0,
+    "street_height": [
+      5.0,
+      9.0
+    ],
+    "street_lateral": [
+      3.5,
+      10.0
+    ],
+    "street_power": [
+      15.0,
+      100.0
+    ],
+    "traffic_light_emissive": true,
+    "vehicle_head_p": 0.3,
+    "vehicle_lights_p": 0.5
+  },
+  "variant": "V2"
+}

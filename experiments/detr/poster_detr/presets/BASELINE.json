@@ -1,0 +1,10 @@
+{
+  "mode": "none",
+  "kd": false,
+  "vis": false,
+  "p_night": 0.0,
+  "d_min": 0.5,
+  "d_max": 200.0,
+  "sim": {},
+  "source": "Day-only BDD100K training control"
+}

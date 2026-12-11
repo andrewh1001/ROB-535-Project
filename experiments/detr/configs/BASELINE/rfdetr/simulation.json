@@ -1,0 +1,25 @@
+{
+  "depth": {
+    "batch": 8,
+    "d_max": 200.0,
+    "d_min": 0.5,
+    "fp16": true,
+    "input_h": 518,
+    "input_w": 924,
+    "kind": "metric",
+    "model_id": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf",
+    "rel_far": 80.0,
+    "rel_near": 3.0,
+    "save_h": 270,
+    "save_w": 480,
+    "subset": "train_day",
+    "workers": 4
+  },
+  "epochs": 20,
+  "p_night": 0.0,
+  "poster_snapshot": "/home/isaaclin/rob535-baseline/poster-detr.0crWJp/poster_detr/presets/BASELINE.json",
+  "renderer_sha256": "c2c9188f099a4b9af4f0581b70b331fe5fb8305edb7854c59b5e229c75416199",
+  "seed": 0,
+  "sim": {},
+  "variant": "BASELINE"
+}

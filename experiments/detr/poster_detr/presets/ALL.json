@@ -1,0 +1,143 @@
+{
+  "mode": "sim",
+  "kd": false,
+  "vis": false,
+  "p_night": 0.5,
+  "d_min": 0.5,
+  "d_max": 200.0,
+  "sim": {
+    "ambient": [
+      0.004,
+      0.03
+    ],
+    "ambient_tint": [
+      [
+        1.0,
+        0.75,
+        0.45
+      ],
+      [
+        1.0,
+        0.62,
+        0.32
+      ]
+    ],
+    "focal_frac": 0.82,
+    "horizon_frac": 0.5,
+    "cam_height": 1.4,
+    "headlight_power": [
+      8.0,
+      30.0
+    ],
+    "headlight_sigma_az": 18.0,
+    "headlight_sigma_el": 4.0,
+    "headlight_pitch": -1.5,
+    "headlight_cutoff": 0.8,
+    "headlight_color": [
+      1.0,
+      0.97,
+      0.9
+    ],
+    "p_high_beam": 0.15,
+    "n_street": [
+      0,
+      6
+    ],
+    "street_power": [
+      15.0,
+      100.0
+    ],
+    "street_height": [
+      5.0,
+      9.0
+    ],
+    "street_lateral": [
+      3.5,
+      10.0
+    ],
+    "street_dist": [
+      6.0,
+      70.0
+    ],
+    "street_exponent": 2.0,
+    "street_colors": [
+      [
+        1.0,
+        0.6,
+        0.25
+      ],
+      [
+        1.0,
+        0.92,
+        0.8
+      ],
+      [
+        0.85,
+        0.9,
+        1.0
+      ]
+    ],
+    "vehicle_lights_p": 0.2,
+    "vehicle_head_p": 0.3,
+    "traffic_light_emissive": true,
+    "emissive_gain": [
+      1.5,
+      4.0
+    ],
+    "exposure_target": [
+      0.01,
+      0.028
+    ],
+    "max_gain": 40.0,
+    "glow_sigma": [
+      3.0,
+      10.0
+    ],
+    "glow_strength": [
+      0.2,
+      0.6
+    ],
+    "glow_threshold": 0.9,
+    "motion_blur_p": 0.4,
+    "motion_blur_len": [
+      2.0,
+      14.0
+    ],
+    "noise_a": [
+      6e-05,
+      0.0004
+    ],
+    "noise_b": [
+      1e-06,
+      1e-05
+    ],
+    "chroma_noise": 0.5,
+    "light_res": 0.5,
+    "shadow_floor": [
+      0.0004,
+      0.0012
+    ],
+    "distractor_n": [
+      2,
+      8
+    ],
+    "obj_relight_p": 0.9,
+    "obj_target_luma": [
+      0.06,
+      0.3
+    ],
+    "sign_target_luma": [
+      0.1,
+      0.4
+    ],
+    "obj_max_gain": 40.0,
+    "fix_sky": true,
+    "fix_missing_lights": true,
+    "fix_camera": true,
+    "cam_black": [
+      0.0,
+      0.0
+    ]
+  },
+  "source": "container/std_runs.sh + container/config_greatlakes.yaml"
+}

@@ -1,0 +1,17 @@
+__include__:
+- /home/isaaclin/rob535-baseline/dfine/D-FINE/configs/dfine/custom/dfine_hgnetv2_s_custom.yml
+epochs: 20
+num_classes: 11
+remap_mscoco_category: false
+train_dataloader:
+  dataset:
+    img_folder: /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/shared_data/group19/bdd_yolo/coco/rfdetr_night000/train
+    ann_file: /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/shared_data/group19/bdd_yolo/coco/rfdetr_night000/train/_annotations.coco.json
+  total_batch_size: 8
+  num_workers: 6
+val_dataloader:
+  dataset:
+    img_folder: /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/shared_data/group19/bdd_yolo/coco/rfdetr_night000/valid
+    ann_file: /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/shared_data/group19/bdd_yolo/coco/rfdetr_night000/valid/_annotations.coco.json
+  total_batch_size: 2
+  num_workers: 2
